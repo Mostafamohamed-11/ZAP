@@ -1,0 +1,88 @@
+# OWASP ZAP Automation Framework Plan (Host-based ZAP / Linux Docker host network)
+# Target: Job Recruitment & Internship Platform at http://localhost:8080
+
+env:
+  contexts:
+    - name: "JobRecruitmentPlatform"
+      urls:
+        - "http://localhost:8080"
+      includePaths:
+        - "http://localhost:8080.*"
+      excludePaths:
+        - "http://localhost:8080/api/v1/cvs/.*/download.*"
+        - ".*\\.(png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)(\\?.*)?$"
+      technology:
+        include:
+          - "Db.MySQL"
+          - "Language.Python"
+          - "Language.JavaScript"
+          - "OS.Linux"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: "passiveScan-config"
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+      enableTags: false
+
+  - type: "spider"
+    parameters:
+      context: "JobRecruitmentPlatform"
+      url: "http://localhost:8080"
+      maxDuration: 2
+      maxDepth: 5
+      maxChildren: 15
+      subtreeOnly: true
+      parseComments: true
+      parseRobotsTxt: true
+      parseSitemapXml: true
+
+  - type: "openapi"
+    parameters:
+      apiUrl: "http://localhost:8080/api/v1/auth/openapi.json"
+      targetUrl: "http://localhost:8080/api/v1"
+      context: "JobRecruitmentPlatform"
+
+  - type: "openapi"
+    parameters:
+      apiUrl: "http://localhost:8080/api/v1/jobs/openapi.json"
+      targetUrl: "http://localhost:8080/api/v1"
+      context: "JobRecruitmentPlatform"
+
+  - type: "passiveScan-wait"
+    parameters:
+      maxDuration: 2
+
+  - type: "activeScan"
+    parameters:
+      context: "JobRecruitmentPlatform"
+      policy: "Default Policy"
+      maxRuleDurationInMins: 1
+      maxScanDurationInMins: 5
+      threadPerHost: 2
+      delayInMs: 0
+      handleAntiCSRFTokens: false
+      addQueryParam: false
+
+  - type: "report"
+    parameters:
+      template: "traditional-html"
+      reportDir: "reports"
+      reportFile: "zap-scan-report.html"
+      reportTitle: "Job Recruitment Platform - OWASP ZAP Security Scan Report"
+      reportDescription: "Automated OWASP ZAP security scan against the local Job Recruitment & Internship Platform."
+      displayReport: false
+    risks:
+      - high
+      - medium
+      - low
+      - info
+    confidences:
+      - high
+      - medium
+      - low
+      - falsepositive

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration>
+    <context>
+        <name>JobRecruitmentPlatform</name>
+        <desc>OWASP ZAP Context for the Job Recruitment &amp; Internship Platform (Nginx API Gateway + 5 FastAPI Microservices)</desc>
+        <inscope>true</inscope>
+        <incregexes>http://localhost:8080.*</incregexes>
+        <incregexes>http://127\.0\.0\.1:8080.*</incregexes>
+        <incregexes>http://host\.docker\.internal:8080.*</incregexes>
+        <excregexes>http://(localhost|127\.0\.0\.1|host\.docker\.internal):8080/api/v1/cvs/.*/download.*</excregexes>
+        <excregexes>.*\.(png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)(\?.*)?$</excregexes>
+        <tech>
+            <include>Db.MySQL</include>
+            <include>Language.Python</include>
+            <include>Language.JavaScript</include>
+            <include>OS.Linux</include>
+            <include>WS.Nginx</include>
+        </tech>
+        <urlparser>
+            <class>org.zaproxy.zap.model.StandardParameterParser</class>
+            <config>{"kvps":"&amp;","kvs":"=","struct":[]}</config>
+        </urlparser>
+        <postparser>
+            <class>org.zaproxy.zap.model.StandardParameterParser</class>
+            <config>{"kvps":"&amp;","kvs":"=","struct":[]}</config>
+        </postparser>
+        <authentication>
+            <type>0</type>
+            <strategy>EACH_RESP</strategy>
+            <pollurl/>
+            <polldata/>
+            <pollheaders/>
+            <pollfreq>60</pollfreq>
+            <pollunits>REQUESTS</pollunits>
+        </authentication>
+        <users/>
+        <forceduser>-1</forceduser>
+        <session>
+            <type>0</type>
+        </session>
+        <authorization>
+            <type>0</type>
+            <basic>
+                <header/>
+                <body/>
+                <logic>AND</logic>
+                <code>-1</code>
+            </basic>
+        </authorization>
+    </context>
+</configuration>
